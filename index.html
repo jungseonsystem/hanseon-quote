@@ -87,7 +87,7 @@
         <div class="config-grid">
             <div class="config-group"><label>수 신</label><input type="text" id="in_client" oninput="sync()"></div>
             <div class="config-group"><label>고객번호</label><input type="text" id="in_manager" oninput="handlePhone(this); sync()"></div>
-            <div class="config-group"><label>판매담당</label><input type="text" id="in_sales" value="김한선 실장" readonly></div>
+            <div class="config-group"><label>판매담당</label><input type="text" id="in_sales" value="김한선 팀장" readonly></div>
             <div class="config-group"><label>판매번호</label><input type="text" id="in_phone" value="010-3509-3969" readonly></div>
             <div class="config-group"><label>FAX</label><input type="text" id="in_fax" oninput="handlePhone(this); sync()"></div>
             <div class="config-group"><label>견적일</label><input type="date" id="in_date" oninput="sync()"></div>
@@ -112,12 +112,11 @@
                 </div>
                 <table class="info-table">
                     <tr><th style="width:15%">수 신</th><td id="out_client" style="width:35%"></td><th style="width:15%">고객번호</th><td id="out_manager" style="width:35%"></td></tr>
-                    <tr><th>판매담당</th><td>김한선 실장</td><th>판매번호</th><td>010-3509-3969</td></tr>
+                    <tr><th>판매담당</th><td>김한선 팀장</td><th>판매번호</th><td>010-3509-3969</td></tr>
                     <tr><th>FAX</th><td id="out_fax"></td><th>유효기간</th><td>견적일로부터 1일</td></tr>
                     <tr><th>견적일</th><td id="out_date"></td><th>비고</th><td>사장님성공팩 결합기준</td></tr>
                 </table>
                 <div class="table-container">
-                    <!-- 워터마크 이미지 경로 확인 필요 -->
                     <img src="01_KT%20Wordmark%20(Standard)_01.png" class="table-watermark">
                     <table class="main-table">
                         <thead><tr><th style="width:5%">#</th><th style="width:35%">상품 및 서비스</th><th style="width:7%">수량</th><th style="width:13%">단 가</th><th style="width:13%">할인액</th><th style="width:13%">요 금</th><th style="width:14%">비 고</th></tr></thead>
@@ -341,37 +340,26 @@
         syncMobileScale();
     }
 
-    // [이미지 저장 안정화 고도화]
     async function saveImage() {
         const area = document.getElementById('printArea');
         const wrapper = document.getElementById('printWrapper');
-        
-        // 1. 모바일 스케일 일시 해제 (캡처 전 정규 규격 복원)
         const currentTransform = wrapper.style.transform;
         wrapper.style.transform = "none";
-        
-        // 2. 폰트 로드 확인
         await document.fonts.ready;
-
-        // 3. 캡처 실행 (가상 윈도우 너비를 고정하여 레이아웃 무너짐 방지)
         const canvas = await html2canvas(area, { 
             scale: 3, 
             useCORS: true,
             backgroundColor: "#ffffff",
             width: area.offsetWidth,
             height: area.offsetHeight,
-            windowWidth: 1200, // 가상 PC 해상도 강제
+            windowWidth: 1200,
             onclone: (clonedDoc) => {
                 const clonedArea = clonedDoc.getElementById('printArea');
                 clonedArea.style.boxShadow = "none";
-                // 복제 문서 내부에서 스케일 영향 배제
                 clonedDoc.getElementById('printWrapper').style.transform = "none";
             }
         });
-
-        // 4. 원래 모바일 스케일로 복구
         wrapper.style.transform = currentTransform;
-
         const link = document.createElement('a');
         link.href = canvas.toDataURL("image/png", 1.0);
         link.download = `KT견적서_${document.getElementById('in_client').value || 'KT'}.png`;
